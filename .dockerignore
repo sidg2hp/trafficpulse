@@ -1,0 +1,9 @@
+.git
+.superpowers
+*.sqlite*
+.venv
+**/node_modules
+**/dist
+.env*
+**/__pycache__
+*cache*

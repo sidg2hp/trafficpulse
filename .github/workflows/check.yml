@@ -1,0 +1,38 @@
+name: Corridor checks
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+      - run: pip install -r requirements.txt
+      - run: python -m pytest -q
+      - run: docker build -t trafficpulse .
+      - run: |
+          docker run -d --name trafficpulse -p 127.0.0.1:8010:8010 trafficpulse
+          curl --retry 15 --retry-connrefused --retry-delay 1 -fsS http://127.0.0.1:8010/health
+          cd web
+          npm ci
+          BROWSER_PATH="$(command -v google-chrome)" npm run test:e2e
+      - if: startsWith(github.ref, 'refs/tags/v')
+        run: docker save trafficpulse | gzip > image.tar.gz
+      - if: startsWith(github.ref, 'refs/tags/v')
+        uses: actions/upload-artifact@v4
+        with:
+          name: trafficpulse
+          path: image.tar.gz
+          retention-days: 1
