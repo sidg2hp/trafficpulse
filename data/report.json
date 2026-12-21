@@ -1,0 +1,1003 @@
+{
+  "description": "Candidate minus fixed timing, 95% percentile bootstrap across paired seeds. Travel times include only complete ambulance pairs.",
+  "comparisons": {
+    "priority_fixed_route": {
+      "busDelay": {
+        "mean": -3.88,
+        "low": -7.26,
+        "high": -0.43,
+        "n": 8
+      },
+      "wait95": {
+        "mean": -12.88,
+        "low": -15.25,
+        "high": -10,
+        "n": 8
+      },
+      "completed": {
+        "mean": -8.38,
+        "low": -13.5,
+        "high": -4,
+        "n": 8
+      },
+      "pending": {
+        "mean": 0,
+        "low": 0,
+        "high": 0,
+        "n": 8
+      },
+      "unfinished": {
+        "mean": 8.38,
+        "low": 4,
+        "high": 13.5,
+        "n": 8
+      },
+      "ambulanceTime": {
+        "mean": -23.5,
+        "low": -38.88,
+        "high": -11.62,
+        "n": 8
+      },
+      "meanDelay": {
+        "mean": -1.59,
+        "low": -2.37,
+        "high": -0.84,
+        "n": 8
+      }
+    },
+    "priority_adaptive_route": {
+      "busDelay": {
+        "mean": -1.75,
+        "low": -6.79,
+        "high": 2.82,
+        "n": 8
+      },
+      "wait95": {
+        "mean": -15.38,
+        "low": -16.5,
+        "high": -14,
+        "n": 8
+      },
+      "completed": {
+        "mean": -13.12,
+        "low": -16.5,
+        "high": -9.38,
+        "n": 8
+      },
+      "pending": {
+        "mean": 0,
+        "low": 0,
+        "high": 0,
+        "n": 8
+      },
+      "unfinished": {
+        "mean": 13.12,
+        "low": 9.38,
+        "high": 16.38,
+        "n": 8
+      },
+      "ambulanceTime": {
+        "mean": -41.12,
+        "low": -46.75,
+        "high": -36.25,
+        "n": 8
+      },
+      "meanDelay": {
+        "mean": -0.64,
+        "low": -2.61,
+        "high": 0.9,
+        "n": 8
+      }
+    },
+    "pressure_adaptive_route": {
+      "busDelay": {
+        "mean": 10.02,
+        "low": 5.06,
+        "high": 14.65,
+        "n": 8
+      },
+      "wait95": {
+        "mean": -16.62,
+        "low": -17.12,
+        "high": -16,
+        "n": 8
+      },
+      "completed": {
+        "mean": -20.62,
+        "low": -28.5,
+        "high": -13.12,
+        "n": 8
+      },
+      "pending": {
+        "mean": 0,
+        "low": 0,
+        "high": 0,
+        "n": 8
+      },
+      "unfinished": {
+        "mean": 20.62,
+        "low": 13.12,
+        "high": 28.5,
+        "n": 8
+      },
+      "ambulanceTime": {
+        "mean": -22.62,
+        "low": -35.25,
+        "high": -9.38,
+        "n": 8
+      },
+      "meanDelay": {
+        "mean": 1.88,
+        "low": -1.06,
+        "high": 4.51,
+        "n": 8
+      }
+    }
+  },
+  "rows": [
+    {
+      "id": "0ef3c9ff3923",
+      "version": "1.29.0.1",
+      "config": {
+        "seed": 301,
+        "demand": 100,
+        "incident": true,
+        "ambulance": true,
+        "policy": "priority",
+        "routing": "fixed",
+        "outage": false
+      },
+      "scheduled": 461,
+      "fixed": {
+        "busDelay": 66.9,
+        "wait95": 35,
+        "completed": 324,
+        "unfinished": 137,
+        "pending": 0,
+        "ambulanceTime": 141,
+        "meanDelay": 37.9,
+        "collisions": 0,
+        "rerouted": false
+      },
+      "candidate": {
+        "busDelay": 64.6,
+        "wait95": 20,
+        "completed": 315,
+        "unfinished": 146,
+        "pending": 0,
+        "ambulanceTime": 145,
+        "meanDelay": 35.7,
+        "collisions": 0,
+        "rerouted": false
+      }
+    },
+    {
+      "id": "6b4b8b51d190",
+      "version": "1.29.0.1",
+      "config": {
+        "seed": 301,
+        "demand": 100,
+        "incident": true,
+        "ambulance": true,
+        "policy": "priority",
+        "routing": "adaptive",
+        "outage": false
+      },
+      "scheduled": 461,
+      "fixed": {
+        "busDelay": 68.8,
+        "wait95": 35,
+        "completed": 324,
+        "unfinished": 137,
+        "pending": 0,
+        "ambulanceTime": 159,
+        "meanDelay": 37.8,
+        "collisions": 0,
+        "rerouted": true
+      },
+      "candidate": {
+        "busDelay": 65.6,
+        "wait95": 23,
+        "completed": 318,
+        "unfinished": 143,
+        "pending": 0,
+        "ambulanceTime": 128,
+        "meanDelay": 35.8,
+        "collisions": 0,
+        "rerouted": true
+      }
+    },
+    {
+      "id": "892bb37359a9",
+      "version": "1.29.0.1",
+      "config": {
+        "seed": 301,
+        "demand": 100,
+        "incident": true,
+        "ambulance": true,
+        "policy": "pressure",
+        "routing": "adaptive",
+        "outage": false
+      },
+      "scheduled": 461,
+      "fixed": {
+        "busDelay": 68.8,
+        "wait95": 35,
+        "completed": 324,
+        "unfinished": 137,
+        "pending": 0,
+        "ambulanceTime": 159,
+        "meanDelay": 37.8,
+        "collisions": 0,
+        "rerouted": true
+      },
+      "candidate": {
+        "busDelay": 74.6,
+        "wait95": 20,
+        "completed": 303,
+        "unfinished": 158,
+        "pending": 0,
+        "ambulanceTime": 154,
+        "meanDelay": 39.6,
+        "collisions": 0,
+        "rerouted": true
+      }
+    },
+    {
+      "id": "96c890a82ecd",
+      "version": "1.29.0.1",
+      "config": {
+        "seed": 302,
+        "demand": 100,
+        "incident": true,
+        "ambulance": true,
+        "policy": "priority",
+        "routing": "fixed",
+        "outage": false
+      },
+      "scheduled": 417,
+      "fixed": {
+        "busDelay": 41.9,
+        "wait95": 35,
+        "completed": 307,
+        "unfinished": 110,
+        "pending": 0,
+        "ambulanceTime": 132,
+        "meanDelay": 29.1,
+        "collisions": 0,
+        "rerouted": false
+      },
+      "candidate": {
+        "busDelay": 46.8,
+        "wait95": 19,
+        "completed": 295,
+        "unfinished": 122,
+        "pending": 0,
+        "ambulanceTime": 118,
+        "meanDelay": 28.5,
+        "collisions": 0,
+        "rerouted": false
+      }
+    },
+    {
+      "id": "9f326e65fa9f",
+      "version": "1.29.0.1",
+      "config": {
+        "seed": 302,
+        "demand": 100,
+        "incident": true,
+        "ambulance": true,
+        "policy": "priority",
+        "routing": "adaptive",
+        "outage": false
+      },
+      "scheduled": 417,
+      "fixed": {
+        "busDelay": 41.4,
+        "wait95": 35,
+        "completed": 307,
+        "unfinished": 110,
+        "pending": 0,
+        "ambulanceTime": 165,
+        "meanDelay": 29.1,
+        "collisions": 0,
+        "rerouted": true
+      },
+      "candidate": {
+        "busDelay": 50.1,
+        "wait95": 18,
+        "completed": 292,
+        "unfinished": 125,
+        "pending": 0,
+        "ambulanceTime": 107,
+        "meanDelay": 29.0,
+        "collisions": 0,
+        "rerouted": true
+      }
+    },
+    {
+      "id": "5a1c0217977e",
+      "version": "1.29.0.1",
+      "config": {
+        "seed": 302,
+        "demand": 100,
+        "incident": true,
+        "ambulance": true,
+        "policy": "pressure",
+        "routing": "adaptive",
+        "outage": false
+      },
+      "scheduled": 417,
+      "fixed": {
+        "busDelay": 41.4,
+        "wait95": 35,
+        "completed": 307,
+        "unfinished": 110,
+        "pending": 0,
+        "ambulanceTime": 165,
+        "meanDelay": 29.1,
+        "collisions": 0,
+        "rerouted": true
+      },
+      "candidate": {
+        "busDelay": 58.8,
+        "wait95": 18,
+        "completed": 287,
+        "unfinished": 130,
+        "pending": 0,
+        "ambulanceTime": 135,
+        "meanDelay": 33.9,
+        "collisions": 0,
+        "rerouted": true
+      }
+    },
+    {
+      "id": "8b5e586bdefb",
+      "version": "1.29.0.1",
+      "config": {
+        "seed": 303,
+        "demand": 100,
+        "incident": true,
+        "ambulance": true,
+        "policy": "priority",
+        "routing": "fixed",
+        "outage": false
+      },
+      "scheduled": 456,
+      "fixed": {
+        "busDelay": 47.4,
+        "wait95": 34,
+        "completed": 345,
+        "unfinished": 111,
+        "pending": 0,
+        "ambulanceTime": 132,
+        "meanDelay": 28.7,
+        "collisions": 0,
+        "rerouted": false
+      },
+      "candidate": {
+        "busDelay": 37.7,
+        "wait95": 21,
+        "completed": 333,
+        "unfinished": 123,
+        "pending": 0,
+        "ambulanceTime": 109,
+        "meanDelay": 25.2,
+        "collisions": 0,
+        "rerouted": false
+      }
+    },
+    {
+      "id": "c38312b00209",
+      "version": "1.29.0.1",
+      "config": {
+        "seed": 303,
+        "demand": 100,
+        "incident": true,
+        "ambulance": true,
+        "policy": "priority",
+        "routing": "adaptive",
+        "outage": false
+      },
+      "scheduled": 456,
+      "fixed": {
+        "busDelay": 47.9,
+        "wait95": 34,
+        "completed": 346,
+        "unfinished": 110,
+        "pending": 0,
+        "ambulanceTime": 161,
+        "meanDelay": 28.5,
+        "collisions": 0,
+        "rerouted": true
+      },
+      "candidate": {
+        "busDelay": 36.0,
+        "wait95": 19,
+        "completed": 342,
+        "unfinished": 114,
+        "pending": 0,
+        "ambulanceTime": 115,
+        "meanDelay": 22.2,
+        "collisions": 0,
+        "rerouted": true
+      }
+    },
+    {
+      "id": "2a68c2011b64",
+      "version": "1.29.0.1",
+      "config": {
+        "seed": 303,
+        "demand": 100,
+        "incident": true,
+        "ambulance": true,
+        "policy": "pressure",
+        "routing": "adaptive",
+        "outage": false
+      },
+      "scheduled": 456,
+      "fixed": {
+        "busDelay": 47.9,
+        "wait95": 34,
+        "completed": 346,
+        "unfinished": 110,
+        "pending": 0,
+        "ambulanceTime": 161,
+        "meanDelay": 28.5,
+        "collisions": 0,
+        "rerouted": true
+      },
+      "candidate": {
+        "busDelay": 46.2,
+        "wait95": 18,
+        "completed": 336,
+        "unfinished": 120,
+        "pending": 0,
+        "ambulanceTime": 115,
+        "meanDelay": 23.1,
+        "collisions": 0,
+        "rerouted": true
+      }
+    },
+    {
+      "id": "d1fda7c79069",
+      "version": "1.29.0.1",
+      "config": {
+        "seed": 304,
+        "demand": 100,
+        "incident": true,
+        "ambulance": true,
+        "policy": "priority",
+        "routing": "fixed",
+        "outage": false
+      },
+      "scheduled": 453,
+      "fixed": {
+        "busDelay": 59.1,
+        "wait95": 37,
+        "completed": 331,
+        "unfinished": 122,
+        "pending": 0,
+        "ambulanceTime": 179,
+        "meanDelay": 32.0,
+        "collisions": 0,
+        "rerouted": false
+      },
+      "candidate": {
+        "busDelay": 47.7,
+        "wait95": 20,
+        "completed": 327,
+        "unfinished": 126,
+        "pending": 0,
+        "ambulanceTime": 109,
+        "meanDelay": 30.0,
+        "collisions": 0,
+        "rerouted": false
+      }
+    },
+    {
+      "id": "6651ce8ea622",
+      "version": "1.29.0.1",
+      "config": {
+        "seed": 304,
+        "demand": 100,
+        "incident": true,
+        "ambulance": true,
+        "policy": "priority",
+        "routing": "adaptive",
+        "outage": false
+      },
+      "scheduled": 453,
+      "fixed": {
+        "busDelay": 58.6,
+        "wait95": 37,
+        "completed": 332,
+        "unfinished": 121,
+        "pending": 0,
+        "ambulanceTime": 158,
+        "meanDelay": 31.8,
+        "collisions": 0,
+        "rerouted": true
+      },
+      "candidate": {
+        "busDelay": 46.4,
+        "wait95": 20,
+        "completed": 319,
+        "unfinished": 134,
+        "pending": 0,
+        "ambulanceTime": 122,
+        "meanDelay": 31.8,
+        "collisions": 0,
+        "rerouted": true
+      }
+    },
+    {
+      "id": "5c6cf6b10edb",
+      "version": "1.29.0.1",
+      "config": {
+        "seed": 304,
+        "demand": 100,
+        "incident": true,
+        "ambulance": true,
+        "policy": "pressure",
+        "routing": "adaptive",
+        "outage": false
+      },
+      "scheduled": 453,
+      "fixed": {
+        "busDelay": 58.6,
+        "wait95": 37,
+        "completed": 332,
+        "unfinished": 121,
+        "pending": 0,
+        "ambulanceTime": 158,
+        "meanDelay": 31.8,
+        "collisions": 0,
+        "rerouted": true
+      },
+      "candidate": {
+        "busDelay": 62.2,
+        "wait95": 19,
+        "completed": 318,
+        "unfinished": 135,
+        "pending": 0,
+        "ambulanceTime": 157,
+        "meanDelay": 33.1,
+        "collisions": 0,
+        "rerouted": true
+      }
+    },
+    {
+      "id": "865cb5602ad0",
+      "version": "1.29.0.1",
+      "config": {
+        "seed": 305,
+        "demand": 100,
+        "incident": true,
+        "ambulance": true,
+        "policy": "priority",
+        "routing": "fixed",
+        "outage": false
+      },
+      "scheduled": 417,
+      "fixed": {
+        "busDelay": 40.9,
+        "wait95": 33,
+        "completed": 306,
+        "unfinished": 111,
+        "pending": 0,
+        "ambulanceTime": 132,
+        "meanDelay": 28.4,
+        "collisions": 0,
+        "rerouted": false
+      },
+      "candidate": {
+        "busDelay": 42.5,
+        "wait95": 23,
+        "completed": 303,
+        "unfinished": 114,
+        "pending": 0,
+        "ambulanceTime": 112,
+        "meanDelay": 27.1,
+        "collisions": 0,
+        "rerouted": false
+      }
+    },
+    {
+      "id": "eb2e81fbd3d8",
+      "version": "1.29.0.1",
+      "config": {
+        "seed": 305,
+        "demand": 100,
+        "incident": true,
+        "ambulance": true,
+        "policy": "priority",
+        "routing": "adaptive",
+        "outage": false
+      },
+      "scheduled": 417,
+      "fixed": {
+        "busDelay": 40.9,
+        "wait95": 33,
+        "completed": 306,
+        "unfinished": 111,
+        "pending": 0,
+        "ambulanceTime": 165,
+        "meanDelay": 28.6,
+        "collisions": 0,
+        "rerouted": true
+      },
+      "candidate": {
+        "busDelay": 44.5,
+        "wait95": 20,
+        "completed": 290,
+        "unfinished": 127,
+        "pending": 0,
+        "ambulanceTime": 122,
+        "meanDelay": 29.1,
+        "collisions": 0,
+        "rerouted": true
+      }
+    },
+    {
+      "id": "6defe0ac7012",
+      "version": "1.29.0.1",
+      "config": {
+        "seed": 305,
+        "demand": 100,
+        "incident": true,
+        "ambulance": true,
+        "policy": "pressure",
+        "routing": "adaptive",
+        "outage": false
+      },
+      "scheduled": 417,
+      "fixed": {
+        "busDelay": 40.9,
+        "wait95": 33,
+        "completed": 306,
+        "unfinished": 111,
+        "pending": 0,
+        "ambulanceTime": 165,
+        "meanDelay": 28.6,
+        "collisions": 0,
+        "rerouted": true
+      },
+      "candidate": {
+        "busDelay": 55.3,
+        "wait95": 17,
+        "completed": 287,
+        "unfinished": 130,
+        "pending": 0,
+        "ambulanceTime": 138,
+        "meanDelay": 30.2,
+        "collisions": 0,
+        "rerouted": true
+      }
+    },
+    {
+      "id": "1e44fbff395c",
+      "version": "1.29.0.1",
+      "config": {
+        "seed": 306,
+        "demand": 100,
+        "incident": true,
+        "ambulance": true,
+        "policy": "priority",
+        "routing": "fixed",
+        "outage": false
+      },
+      "scheduled": 433,
+      "fixed": {
+        "busDelay": 41.0,
+        "wait95": 35,
+        "completed": 327,
+        "unfinished": 106,
+        "pending": 0,
+        "ambulanceTime": 132,
+        "meanDelay": 27.8,
+        "collisions": 0,
+        "rerouted": false
+      },
+      "candidate": {
+        "busDelay": 36.8,
+        "wait95": 19,
+        "completed": 325,
+        "unfinished": 108,
+        "pending": 0,
+        "ambulanceTime": 115,
+        "meanDelay": 25.2,
+        "collisions": 0,
+        "rerouted": false
+      }
+    },
+    {
+      "id": "9f488a2a1878",
+      "version": "1.29.0.1",
+      "config": {
+        "seed": 306,
+        "demand": 100,
+        "incident": true,
+        "ambulance": true,
+        "policy": "priority",
+        "routing": "adaptive",
+        "outage": false
+      },
+      "scheduled": 433,
+      "fixed": {
+        "busDelay": 40.5,
+        "wait95": 35,
+        "completed": 326,
+        "unfinished": 107,
+        "pending": 0,
+        "ambulanceTime": 170,
+        "meanDelay": 28.2,
+        "collisions": 0,
+        "rerouted": true
+      },
+      "candidate": {
+        "busDelay": 37.1,
+        "wait95": 18,
+        "completed": 312,
+        "unfinished": 121,
+        "pending": 0,
+        "ambulanceTime": 129,
+        "meanDelay": 26.8,
+        "collisions": 0,
+        "rerouted": true
+      }
+    },
+    {
+      "id": "099463ba9663",
+      "version": "1.29.0.1",
+      "config": {
+        "seed": 306,
+        "demand": 100,
+        "incident": true,
+        "ambulance": true,
+        "policy": "pressure",
+        "routing": "adaptive",
+        "outage": false
+      },
+      "scheduled": 433,
+      "fixed": {
+        "busDelay": 40.5,
+        "wait95": 35,
+        "completed": 326,
+        "unfinished": 107,
+        "pending": 0,
+        "ambulanceTime": 170,
+        "meanDelay": 28.2,
+        "collisions": 0,
+        "rerouted": true
+      },
+      "candidate": {
+        "busDelay": 46.3,
+        "wait95": 18,
+        "completed": 320,
+        "unfinished": 113,
+        "pending": 0,
+        "ambulanceTime": 129,
+        "meanDelay": 26.2,
+        "collisions": 0,
+        "rerouted": true
+      }
+    },
+    {
+      "id": "0d96e31530be",
+      "version": "1.29.0.1",
+      "config": {
+        "seed": 307,
+        "demand": 100,
+        "incident": true,
+        "ambulance": true,
+        "policy": "priority",
+        "routing": "fixed",
+        "outage": false
+      },
+      "scheduled": 467,
+      "fixed": {
+        "busDelay": 55.0,
+        "wait95": 36,
+        "completed": 345,
+        "unfinished": 122,
+        "pending": 0,
+        "ambulanceTime": 137,
+        "meanDelay": 31.9,
+        "collisions": 0,
+        "rerouted": false
+      },
+      "candidate": {
+        "busDelay": 50.5,
+        "wait95": 31,
+        "completed": 343,
+        "unfinished": 124,
+        "pending": 0,
+        "ambulanceTime": 113,
+        "meanDelay": 31.7,
+        "collisions": 0,
+        "rerouted": false
+      }
+    },
+    {
+      "id": "8fbc0487294a",
+      "version": "1.29.0.1",
+      "config": {
+        "seed": 307,
+        "demand": 100,
+        "incident": true,
+        "ambulance": true,
+        "policy": "priority",
+        "routing": "adaptive",
+        "outage": false
+      },
+      "scheduled": 467,
+      "fixed": {
+        "busDelay": 54.7,
+        "wait95": 36,
+        "completed": 348,
+        "unfinished": 119,
+        "pending": 0,
+        "ambulanceTime": 167,
+        "meanDelay": 31.6,
+        "collisions": 0,
+        "rerouted": true
+      },
+      "candidate": {
+        "busDelay": 58.3,
+        "wait95": 21,
+        "completed": 327,
+        "unfinished": 140,
+        "pending": 0,
+        "ambulanceTime": 131,
+        "meanDelay": 33.6,
+        "collisions": 0,
+        "rerouted": true
+      }
+    },
+    {
+      "id": "a44d7304e30b",
+      "version": "1.29.0.1",
+      "config": {
+        "seed": 307,
+        "demand": 100,
+        "incident": true,
+        "ambulance": true,
+        "policy": "pressure",
+        "routing": "adaptive",
+        "outage": false
+      },
+      "scheduled": 467,
+      "fixed": {
+        "busDelay": 54.7,
+        "wait95": 36,
+        "completed": 348,
+        "unfinished": 119,
+        "pending": 0,
+        "ambulanceTime": 167,
+        "meanDelay": 31.6,
+        "collisions": 0,
+        "rerouted": true
+      },
+      "candidate": {
+        "busDelay": 72.2,
+        "wait95": 19,
+        "completed": 310,
+        "unfinished": 157,
+        "pending": 0,
+        "ambulanceTime": 131,
+        "meanDelay": 37.2,
+        "collisions": 0,
+        "rerouted": true
+      }
+    },
+    {
+      "id": "1bc0e7277165",
+      "version": "1.29.0.1",
+      "config": {
+        "seed": 308,
+        "demand": 100,
+        "incident": true,
+        "ambulance": true,
+        "policy": "priority",
+        "routing": "fixed",
+        "outage": false
+      },
+      "scheduled": 434,
+      "fixed": {
+        "busDelay": 53.9,
+        "wait95": 36,
+        "completed": 304,
+        "unfinished": 130,
+        "pending": 0,
+        "ambulanceTime": 137,
+        "meanDelay": 30.7,
+        "collisions": 0,
+        "rerouted": false
+      },
+      "candidate": {
+        "busDelay": 48.5,
+        "wait95": 25,
+        "completed": 281,
+        "unfinished": 153,
+        "pending": 0,
+        "ambulanceTime": 113,
+        "meanDelay": 30.4,
+        "collisions": 0,
+        "rerouted": false
+      }
+    },
+    {
+      "id": "4cbf7510ab31",
+      "version": "1.29.0.1",
+      "config": {
+        "seed": 308,
+        "demand": 100,
+        "incident": true,
+        "ambulance": true,
+        "policy": "priority",
+        "routing": "adaptive",
+        "outage": false
+      },
+      "scheduled": 434,
+      "fixed": {
+        "busDelay": 48.6,
+        "wait95": 36,
+        "completed": 304,
+        "unfinished": 130,
+        "pending": 0,
+        "ambulanceTime": 158,
+        "meanDelay": 30.6,
+        "collisions": 0,
+        "rerouted": true
+      },
+      "candidate": {
+        "busDelay": 49.4,
+        "wait95": 19,
+        "completed": 288,
+        "unfinished": 146,
+        "pending": 0,
+        "ambulanceTime": 120,
+        "meanDelay": 32.8,
+        "collisions": 0,
+        "rerouted": true
+      }
+    },
+    {
+      "id": "fb2e9db3e799",
+      "version": "1.29.0.1",
+      "config": {
+        "seed": 308,
+        "demand": 100,
+        "incident": true,
+        "ambulance": true,
+        "policy": "pressure",
+        "routing": "adaptive",
+        "outage": false
+      },
+      "scheduled": 434,
+      "fixed": {
+        "busDelay": 48.6,
+        "wait95": 36,
+        "completed": 304,
+        "unfinished": 130,
+        "pending": 0,
+        "ambulanceTime": 158,
+        "meanDelay": 30.6,
+        "collisions": 0,
+        "rerouted": true
+      },
+      "candidate": {
+        "busDelay": 66.0,
+        "wait95": 19,
+        "completed": 267,
+        "unfinished": 167,
+        "pending": 0,
+        "ambulanceTime": 163,
+        "meanDelay": 37.9,
+        "collisions": 0,
+        "rerouted": true
+      }
+    }
+  ]
+}
