@@ -33,9 +33,10 @@ export type Run = {
     pending: number;
     ambulanceTime: number | null;
     meanDelay: number;
-    collisions:number;rerouted:boolean;
+    collisions: number;
+    rerouted: boolean;
   };
-  forecast: { minutes: number; queues: number[] }[];
+  forecast: { minutes: number; method?: string; queues: number[] }[];
 };
 export type Result = {
   id: string;
@@ -53,7 +54,7 @@ export type Incident = {
   clip: string;
   challan: string | null;
   note: string;
-  reviewedAt:number;
+  reviewedAt: number;
 };
 export const policies: Record<string, string> = {
   fixed: "Fixed time",
@@ -73,10 +74,15 @@ export function total(f: Frame) {
   return f.queues.reduce((a, b) => a + b, 0);
 }
 export async function request<T>(path: string, body?: unknown): Promise<T> {
-  const session = (sessionStorage.trafficpulse ??= crypto.randomUUID());
+  const headers: Record<string, string> = {
+    "Content-Type": "application/json",
+  };
+  if (path.startsWith("/api/incidents") || path === "/api/history") {
+    headers["X-Session"] = sessionStorage.trafficpulse ??= crypto.randomUUID();
+  }
   const response = await fetch(path, {
     method: body ? "POST" : "GET",
-    headers: { "X-Session": session, "Content-Type": "application/json" },
+    headers,
     body: JSON.stringify(body),
     signal: AbortSignal.timeout(90000),
   });

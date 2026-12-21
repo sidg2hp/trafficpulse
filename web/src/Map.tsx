@@ -81,7 +81,7 @@ function district(c: C) {
   ] as const) {
     c.beginPath();
     c.moveTo(-1000, 220);
-    c.bezierCurveTo(200, 270, 280, 490, 510, 380);
+    c.bezierCurveTo(200, 270, 280, 406, 510, 349);
     c.bezierCurveTo(850, 235, 860, 480, 1900, 210);
     c.lineWidth = width;
     c.strokeStyle = color;
@@ -130,6 +130,7 @@ function marker(
   name: string,
   color: string,
   scale: number,
+  below = false,
 ) {
   c.save();
   c.translate(x, y);
@@ -138,6 +139,7 @@ function marker(
   c.font = "bold 12px sans-serif";
   c.textAlign = "center";
   const w = c.measureText(name).width + 20;
+  if (below) c.scale(1, -1);
   rect(c, -w / 2, -33, w, 26, color, 7);
   c.fillStyle = color;
   c.beginPath();
@@ -146,7 +148,8 @@ function marker(
   c.lineTo(0, -1);
   c.fill();
   c.fillStyle = "#fff";
-  c.fillText(name, 0, -16);
+  if (below) c.scale(1, -1);
+  c.fillText(name, 0, below ? 24 : -16);
   c.restore();
 }
 function position(v: Vehicle) {
@@ -265,7 +268,7 @@ export function MapView({ run, time, blocked, focus, onFocus }: Props) {
         164,
         "J" + (j + 1) + (heat ? " · " + f.queues[j] : ""),
         focus === j ? "#254ceb" : "#17283f",
-        Math.max(0.84, scale),
+        Math.max(scale, Math.min(0.84, scale * 1.46)),
       );
     });
     let ambulance: number[] = [];
@@ -307,12 +310,12 @@ export function MapView({ run, time, blocked, focus, onFocus }: Props) {
       dot(c, 540, 212, 14, "#ff59374d");
       dot(c, 540, 212, 7, "#eb4a11");
       rect(c, 536, 211, 8, 2, "white");
-      marker(c, 540, 292, "Lane blocked", "#c24110", scale);
+      marker(c, 540, 251, "Lane blocked", "#c24110", scale, true);
       c.strokeStyle = "#c24110";
       c.lineWidth = 1.5;
       c.beginPath();
       c.moveTo(540, 219);
-      c.lineTo(540, 269);
+      c.lineTo(540, 251);
       c.stroke();
     }
   }, [run, time, blocked, focus, view, size, heat]);
@@ -334,6 +337,7 @@ export function MapView({ run, time, blocked, focus, onFocus }: Props) {
   return (
     <>
       <canvas
+        role="img"
         aria-label="Four simulated intersections on the Eastway corridor"
         ref={canvas}
         onPointerDown={(e) => {
