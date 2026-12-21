@@ -64,7 +64,7 @@ async def live(ws: WebSocket):
 
 class Review(BaseModel):
     decision: Literal["flagged", "approved", "rejected"]
-    note: str = Field(max_length=400)
+    note: str = Field(max_length=400, pattern=r"\S")
 
 
 @contextmanager
@@ -126,6 +126,11 @@ def review(uid: str, body: Review, x_session: UUID = Header()):
             return row
         if row["status"] in ("approved", "rejected"):
             raise HTTPException(409, "Review closed")
+        if (
+            body.decision == "approved"
+            and not (DATA / row["clip"].lstrip("/")).is_file()
+        ):
+            raise HTTPException(409, "Evidence unavailable")
         if body.decision == "approved" and not row["plate"]:
             raise HTTPException(409, "Unreadable plate")
         stamp = time.time_ns()

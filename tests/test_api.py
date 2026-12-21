@@ -33,3 +33,45 @@ def test_review(tmp_path, monkeypatch):
     assert (
         client.get("/api/incidents", headers={"X-Session": str(uuid4())}).json() == rows
     )
+
+
+def test_concurrent_reviews(tmp_path, monkeypatch):
+    from concurrent.futures import ThreadPoolExecutor
+
+    monkeypatch.setenv("DB_PATH", str(tmp_path / "races.sqlite"))
+    h = {"X-Session": str(uuid4())}
+
+    def decide(action):
+        return client.post(
+            "/api/incidents/EV-01",
+            headers=h,
+            json={"decision": action, "note": "checked"},
+        ).status_code
+
+    with ThreadPoolExecutor(2) as pool:
+        assert sorted(pool.map(decide, ["approved", "rejected"])) == [200, 409]
+    assert len(client.get("/api/history", headers=h).json()) == 1
+
+
+def test_evidence_and_note_required(monkeypatch, tmp_path):
+    import pulse.api as api
+
+    monkeypatch.setenv("DB_PATH", str(tmp_path / "notes.sqlite"))
+    h = {"X-Session": str(uuid4())}
+    assert (
+        client.post(
+            "/api/incidents/EV-01",
+            headers=h,
+            json={"decision": "approved", "note": "  "},
+        ).status_code
+        == 422
+    )
+    monkeypatch.setattr(api, "DATA", tmp_path)
+    assert (
+        client.post(
+            "/api/incidents/EV-01",
+            headers=h,
+            json={"decision": "approved", "note": "checked"},
+        ).status_code
+        == 409
+    )
