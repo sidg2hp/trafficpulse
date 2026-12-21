@@ -17,6 +17,7 @@ def write_demand(cfg, folder, duration):
             root,
             "vType",
             id=kind,
+            vClass="bus" if kind in ("obstruction", "bus") else "passenger",
             length=str(length),
             sigma="0",
             speedFactor="1",

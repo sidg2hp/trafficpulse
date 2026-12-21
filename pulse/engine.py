@@ -124,7 +124,7 @@ def drive(cfg, times, policy, duration):
             x, y = v[c.VAR_POSITION]
             road = v[c.VAR_ROAD_ID]
             speed = v[c.VAR_SPEED]
-            kind = times[uid][1] if uid in times else "car"
+            kind = times[uid][1] if uid in times else "bus"
             if uid in times:
                 loss[uid] = v[c.VAR_TIMELOSS]
                 if speed < 0.1:
@@ -200,7 +200,7 @@ def experiment(cfg):
         runs = [simulate(folder, cfg, times, p) for p in ("fixed", cfg.policy)]
         version = package_version("eclipse-sumo")
         fingerprint = hashlib.sha256(
-            (cfg.model_dump_json() + version + "v1").encode()
+            (cfg.model_dump_json() + version + "v2").encode()
             + (folder / "routes.xml").read_bytes()
         ).hexdigest()[:12]
         return dict(

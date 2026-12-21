@@ -285,10 +285,11 @@ function Monitor({
   const run = runs[index],
     frame = run.frames[frameIndex(run, time)];
   const [forecast, show] = useState(false);
+  const firstStop = run.frames.find(f => f.vehicles.some(v => v[0] === "blocked" && v[5] < 0.1));
   const events: [boolean, number, string, ReactNode][] = [
     [
-      config.incident,
-      60,
+      !!firstStop,
+      firstStop?.t ?? 60,
       "Bus lane blocked",
       <TriangleAlert color="#c75b15" />,
     ],
@@ -609,7 +610,8 @@ function App() {
     window.addEventListener("keydown", handle);
     return () => window.removeEventListener("keydown", handle);
   }, [result, tab, mode, busy]);
-  const blocked = !!result?.config.incident && time >= 60 && time < 180;
+  const selectedRun = result?.runs[index];
+  const blocked = !!selectedRun && time <= 180 && selectedRun.frames[frameIndex(selectedRun, time)].vehicles.some(v => v[0] === "blocked" && v[5] < 0.1);
   const mismatch = Object.entries(defaults)
     .filter(([k, v]) => config[k as keyof Config] !== v)
     .map(([k]) => k);

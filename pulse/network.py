@@ -25,7 +25,7 @@ def network(folder: Path):
 
     def road(a, b, n=1):
         for u, v in [(a, b), (b, a)]:
-            SubElement(
+            edge = SubElement(
                 edges,
                 "edge",
                 id=u + v,
@@ -34,6 +34,8 @@ def network(folder: Path):
                 speed="13.9",
                 priority=str(n),
             )
+            if u + v == "J2J3":
+                SubElement(edge, "lane", index="0", allow="bus")
 
     node("W", 0, 200)
     node("E", 1000, 200)
