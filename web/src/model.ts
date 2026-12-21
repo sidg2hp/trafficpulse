@@ -33,6 +33,7 @@ export type Run = {
     pending: number;
     ambulanceTime: number | null;
     meanDelay: number;
+    collisions:number;rerouted:boolean;
   };
   forecast: { minutes: number; queues: number[] }[];
 };
@@ -52,6 +53,7 @@ export type Incident = {
   clip: string;
   challan: string | null;
   note: string;
+  reviewedAt:number;
 };
 export const policies: Record<string, string> = {
   fixed: "Fixed time",
