@@ -2,6 +2,10 @@
 
 Block a bus lane, dispatch an ambulance and compare the same five minutes of demand under two signal policies. Replay a recorded experiment instantly, run a fresh one with SUMO, or inspect simulated lane alerts from a separate camera exercise.
 
+[Watch the local demo](docs/walkthrough.mp4)
+
+![Corridor view with traffic queues and two signal policies](docs/dashboard.png)
+
 [Open the local dashboard](http://127.0.0.1:8010) · [Experiments and limitations](BENCHMARKS.md) · [Raw paired runs](data/report.json)
 
 ## Start locally
