@@ -1,0 +1,46 @@
+[
+  {
+    "id": "EV-01",
+    "plate": "TP304",
+    "confidence": 1.0,
+    "reason": "Bus lane occupied for at least 2.8 s",
+    "clip": "/clips/event-0.gif",
+    "at": 70,
+    "status": "pending",
+    "note": "",
+    "challan": null
+  },
+  {
+    "id": "EV-02",
+    "plate": null,
+    "confidence": 0,
+    "reason": "Bus lane occupied for at least 2.8 s",
+    "clip": "/clips/event-1.gif",
+    "at": 96,
+    "status": "pending",
+    "note": "",
+    "challan": null
+  },
+  {
+    "id": "EV-03",
+    "plate": "TP871",
+    "confidence": 1.0,
+    "reason": "Bus lane occupied for at least 2.8 s",
+    "clip": "/clips/event-2.gif",
+    "at": 122,
+    "status": "pending",
+    "note": "",
+    "challan": null
+  },
+  {
+    "id": "EV-04",
+    "plate": "TP026",
+    "confidence": 1.0,
+    "reason": "Bus lane occupied for at least 2.8 s",
+    "clip": "/clips/event-3.gif",
+    "at": 148,
+    "status": "pending",
+    "note": "",
+    "challan": null
+  }
+]
