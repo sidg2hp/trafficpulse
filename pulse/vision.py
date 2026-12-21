@@ -82,7 +82,9 @@ def detect(frames):
     emitted = set()
     for t, img in enumerate(frames):
         components, _ = cv.findContours(
-            cv.inRange(img, (10, 150, 210), (50, 190, 255)),
+            cv.inRange(
+                cv.cvtColor(img, cv.COLOR_BGR2HSV), (15, 180, 110), (25, 255, 255)
+            ),
             cv.RETR_EXTERNAL,
             cv.CHAIN_APPROX_SIMPLE,
         )
@@ -101,7 +103,8 @@ def detect(frames):
                 if tr["plate"] == plate and tr["kind"] == kind
             ]
             distance, idx = min(candidates, default=(1000, None))
-            if distance < 30:
+            # Only widen the jitter tolerance for an unambiguous match.
+            if distance < (42 if len(candidates) == 1 else 30):
                 track = active.pop(idx)
             else:
                 track = dict(**reg, kind=kind, trajectory=[], dwell=0, start=t)

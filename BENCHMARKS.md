@@ -36,6 +36,20 @@ Boxes use a 0.35 score cutoff, 0.5 suppression threshold and one-to-one matching
 
 The separate review exercise uses generated clips with a fixed camera and five-character fictional plates. Its tracker associates coloured shapes by proximity and plate, rejects bus-shaped objects and requires 14 consecutive samples at 5 fps. Glyph correlation is a template match score. Real footage, occlusion, camera motion and calibration changes need separate evaluation.
 
+## Camera stress tests
+
+[Before adjustment](data/camera-baseline.json) and [after adjustment](data/camera-study.json) on the same generated clips. For each condition, ten fictional identifiers produce ten sustained violations, ten sustained violations without a visible identifier, ten crossings and ten brief stops. The missing-identifier clips repeat the same scene. These are development checks with one camera geometry and correlated examples.
+
+| Condition | Events detected before | Events detected after | Exact plates after | Missing plates kept unresolved after |
+|---|---:|---:|---:|---:|
+| Original | 20/20 | 20/20 | 10/10 | 10/10 |
+| 65% brightness | 0/20 | 20/20 | 10/10 | 10/10 |
+| Alternating horizontal shift of 12 pixels | 0/20 | 20/20 | 10/10 | 10/10 |
+| Three-frame occlusion | 0/20 | 0/20 | 0/10 | 0/10 |
+| Gaussian blur, 1.2 pixels | 20/20 | 20/20 | 0/10 | 10/10 |
+
+The first version used fixed BGR thresholds and a 30-pixel association radius. Switching to hue and saturation with a brightness floor and increasing the radius to 42 pixels for a single candidate recovered the dark and shifted examples. The updated tracker detected 80 of 100 events. It produced zero false alerts across 100 negative clips and no duplicates. Precision was 80/80 and recall was 80/100. No wrong nonempty plate was returned. Blur suppressed every readable identifier. Complete occlusion interrupted the required continuous dwell time, so those misses do not count as correctly unresolved plates. These results cannot estimate performance on street footage.
+
 ## Reproduce
 
 From the repository root with the Python environment activated, run the following. The last command fetches public evaluation data and model weights to the specified cache. Keep that cache outside the repository.
@@ -44,5 +58,6 @@ From the repository root with the Python environment activated, run the followin
 python -m pulse.train
 python -m pulse.study
 python -m pulse.vision
+python -m pulse.camera_study
 python -m pulse.bmd ../bmd-cache
 ```

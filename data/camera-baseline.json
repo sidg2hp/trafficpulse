@@ -1,0 +1,57 @@
+{
+  "clean": {
+    "positive": 20,
+    "negative": 20,
+    "detected": 20,
+    "false_alerts": 0,
+    "duplicates": 0,
+    "readable": 10,
+    "exact": 10,
+    "unreadable_preserved": 10,
+    "wrong_nonempty": 0
+  },
+  "dark": {
+    "positive": 20,
+    "negative": 20,
+    "detected": 0,
+    "false_alerts": 0,
+    "duplicates": 0,
+    "readable": 10,
+    "exact": 0,
+    "unreadable_preserved": 0,
+    "wrong_nonempty": 0
+  },
+  "occlusion": {
+    "positive": 20,
+    "negative": 20,
+    "detected": 0,
+    "false_alerts": 0,
+    "duplicates": 0,
+    "readable": 10,
+    "exact": 0,
+    "unreadable_preserved": 0,
+    "wrong_nonempty": 0
+  },
+  "jitter": {
+    "positive": 20,
+    "negative": 20,
+    "detected": 0,
+    "false_alerts": 0,
+    "duplicates": 0,
+    "readable": 10,
+    "exact": 0,
+    "unreadable_preserved": 0,
+    "wrong_nonempty": 0
+  },
+  "blur": {
+    "positive": 20,
+    "negative": 20,
+    "detected": 20,
+    "false_alerts": 0,
+    "duplicates": 0,
+    "readable": 10,
+    "exact": 0,
+    "unreadable_preserved": 10,
+    "wrong_nonempty": 0
+  }
+}
