@@ -36,10 +36,7 @@ def write_demand(cfg, folder, duration):
             departSpeed="max",
         )
         SubElement(v, "route", edges=route)
-        if kind == "obstruction":
-            SubElement(v, "stop", lane="J2J3_0", endPos="130", until="180")
-        else:
-            times[uid] = (t, kind, edge)
+        times[uid] = (t, kind, edge)
 
     for t in range(duration):
         if cfg.incident and t == 60:

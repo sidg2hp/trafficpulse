@@ -2,7 +2,8 @@
 
 import tempfile
 import hashlib
-import json
+from importlib.metadata import version as package_version
+from .forecast import predict
 from collections import Counter
 from pathlib import Path
 from statistics import mean
@@ -95,6 +96,7 @@ def drive(cfg, times, policy, duration):
     pressures = [0] * 4
     requests = {}
     rerouted = False
+    queue_lengths = [0] * 4
     for t in range(1, duration + 1):
         lights = []
         for i, j in enumerate(MAIN):
@@ -186,7 +188,7 @@ def drive(cfg, times, policy, duration):
         collisions=collisions,
         rerouted=rerouted,
     )
-    forecast = [dict(minutes=m, queues=frames[-1]["queues"]) for m in (5, 15)]
+    forecast = predict(frames, cfg.demand, policy)
     return dict(policy=policy, metrics=metrics, frames=frames, forecast=forecast)
 
 
@@ -196,9 +198,7 @@ def experiment(cfg):
         network(folder)
         times = write_demand(cfg, folder, 300)
         runs = [simulate(folder, cfg, times, p) for p in ("fixed", cfg.policy)]
-        version = __import__("importlib.metadata", fromlist=["version"]).version(
-            "eclipse-sumo"
-        )
+        version = package_version("eclipse-sumo")
         fingerprint = hashlib.sha256(
             (cfg.model_dump_json() + version + "v1").encode()
             + (folder / "routes.xml").read_bytes()
