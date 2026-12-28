@@ -9,6 +9,8 @@ jobs:
   verify:
     runs-on: ubuntu-latest
     timeout-minutes: 20
+    env:
+      DB_PASSWORD: ciReviewOnly
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -21,13 +23,24 @@ jobs:
           cache-dependency-path: web/package-lock.json
       - run: pip install -r requirements.txt
       - run: python -m pytest -q
-      - run: docker build -t trafficpulse .
-      - run: |
-          docker run -d --name trafficpulse -p 127.0.0.1:8010:8010 trafficpulse
-          curl --retry 15 --retry-connrefused --retry-delay 1 -fsS http://127.0.0.1:8010/health
+      - name: Build the Compose stack and verify the browser journey
+        run: |
+          printf 'services:\n  app:\n    mem_limit: 512m\n    memswap_limit: 512m\n' > "$RUNNER_TEMP/limits.yml"
+          export COMPOSE_FILE="compose.yaml:$RUNNER_TEMP/limits.yml"
+          set -o pipefail
+          trap 'cd "$GITHUB_WORKSPACE"; docker compose logs --tail=80; docker compose down -v' EXIT
+          docker compose build
+          start=$SECONDS
+          docker compose up -d --wait --wait-timeout 120
+          curl --retry 30 --retry-all-errors --max-time 5 --retry-delay 1 -fsS http://127.0.0.1:8010/health
+          echo "Compose readiness took $((SECONDS - start)) seconds" | tee -a "$GITHUB_STEP_SUMMARY"
+          docker tag "$(docker compose images -q app)" trafficpulse
+          node web/check-run.mjs
           cd web
           npm ci
           BROWSER_PATH="$(command -v google-chrome)" npm run test:e2e
+          cd "$GITHUB_WORKSPACE"
+          docker compose exec -T app cat /sys/fs/cgroup/memory.peak | awk '{printf "Application peak memory %.1f MiB\n", $1/1048576}' | tee -a "$GITHUB_STEP_SUMMARY"
       - if: startsWith(github.ref, 'refs/tags/v')
         run: docker save trafficpulse | gzip > image.tar.gz
       - if: startsWith(github.ref, 'refs/tags/v')
