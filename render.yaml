@@ -3,5 +3,6 @@ services:
     name: trafficpulse
     runtime: docker
     plan: free
+    region: singapore
+    autoDeployTrigger: "off"
     healthCheckPath: /health
-    autoDeployTrigger: off
