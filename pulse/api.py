@@ -1,6 +1,6 @@
 from pathlib import Path
 import os, json, sqlite3, time, threading
-from contextlib import contextmanager
+from contextlib import asynccontextmanager, closing, contextmanager
 from uuid import UUID
 from typing import Literal
 from fastapi import FastAPI, HTTPException, Header, WebSocket, WebSocketDisconnect
@@ -13,7 +13,35 @@ from .engine import Scenario, experiment
 
 ROOT = Path(__file__).resolve().parents[1]
 DATA = ROOT / "data"
-app = FastAPI(title="TrafficPulse")
+
+
+def connect(uri):
+    if uri:
+        import psycopg
+
+        return psycopg.connect(uri)
+    return sqlite3.connect(os.getenv("DB_PATH", "cases.sqlite"), timeout=10)
+
+
+def prepare_reviews():
+    uri = os.getenv("DATABASE_URL")
+    with closing(connect(uri)) as db:
+        if uri:
+            # Separate two-key lock namespace from the one-key session locks.
+            db.execute("SELECT pg_advisory_xact_lock(8010, 1)")
+        db.execute(
+            "CREATE TABLE IF NOT EXISTS reviews (sid TEXT, incident TEXT, stamp BIGINT, payload TEXT, PRIMARY KEY(sid,incident,stamp))"
+        )
+        db.commit()
+
+
+@asynccontextmanager
+async def lifespan(app):
+    await run_in_threadpool(prepare_reviews)
+    yield
+
+
+app = FastAPI(title="TrafficPulse", lifespan=lifespan)
 app.add_middleware(GZipMiddleware, minimum_size=2000, compresslevel=4)
 capacity = threading.BoundedSemaphore(1)
 cases = json.loads((DATA / "incidents.json").read_text())
@@ -70,12 +98,7 @@ class Review(BaseModel):
 @contextmanager
 def store(session):
     uri = os.getenv("DATABASE_URL")
-    if uri:
-        import psycopg
-
-        db = psycopg.connect(uri)
-    else:
-        db = sqlite3.connect(os.getenv("DB_PATH", "cases.sqlite"), timeout=10)
+    db = connect(uri)
 
     def execute(sql, args=()):
         return db.execute(sql.replace("?", "%s") if uri else sql, args)
@@ -83,9 +106,6 @@ def store(session):
     try:
         if not uri:
             execute("BEGIN IMMEDIATE")
-        execute(
-            "CREATE TABLE IF NOT EXISTS reviews (sid TEXT, incident TEXT, stamp BIGINT, payload TEXT, PRIMARY KEY(sid,incident,stamp))"
-        )
         if uri:
             execute("SELECT pg_advisory_xact_lock(?)", (session.int % (2**63 - 1),))
         execute(

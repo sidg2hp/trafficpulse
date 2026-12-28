@@ -3,16 +3,50 @@ from pulse.api import app
 from uuid import uuid4
 import pytest
 
-client = TestClient(app)
+
+@pytest.fixture
+def client(tmp_path, monkeypatch):
+    monkeypatch.setenv("DB_PATH", str(tmp_path / "reviews.sqlite"))
+    with TestClient(app) as session:
+        yield session
 
 
-def test_api():
+def test_schema_ready_before_parallel_first_requests(client):
+    import os
+    import sqlite3
+    from concurrent.futures import ThreadPoolExecutor
+    from contextlib import closing
+    from threading import Barrier
+
+    if os.environ.get("DATABASE_URL"):
+        import psycopg
+
+        db = psycopg.connect(os.environ["DATABASE_URL"])
+    else:
+        db = sqlite3.connect(os.environ["DB_PATH"])
+    with closing(db):
+        db.execute("SELECT 1 FROM reviews LIMIT 0")
+
+    headers = {"X-Session": str(uuid4())}
+    start = Barrier(2, timeout=5)
+
+    def read(route):
+        start.wait()
+        response = client.get("/api/" + route, headers=headers)
+        assert response.status_code == 200
+        return response.json()
+
+    with ThreadPoolExecutor(2) as pool:
+        events, audit = pool.map(read, ["incidents", "history"])
+    assert events and audit == []
+
+
+def test_api(client):
     assert client.get("/replay.json").json()["scheduled"] > 0
     assert client.post("/api/run", json={"demand": 200}).status_code == 422
 
 
-def test_review(tmp_path, monkeypatch):
-    monkeypatch.setenv("DB_PATH", str(tmp_path / "test.sqlite"))
+def test_review(client):
     h = {"X-Session": str(uuid4())}
     rows = client.get("/api/incidents", headers=h).json()
     assert client.get("/api/incidents").status_code == 422
@@ -35,10 +69,9 @@ def test_review(tmp_path, monkeypatch):
     )
 
 
-def test_concurrent_reviews(tmp_path, monkeypatch):
+def test_concurrent_reviews(client):
     from concurrent.futures import ThreadPoolExecutor
 
-    monkeypatch.setenv("DB_PATH", str(tmp_path / "races.sqlite"))
     h = {"X-Session": str(uuid4())}
 
     def decide(action):
@@ -53,10 +86,9 @@ def test_concurrent_reviews(tmp_path, monkeypatch):
     assert len(client.get("/api/history", headers=h).json()) == 1
 
 
-def test_evidence_and_note_required(monkeypatch, tmp_path):
+def test_evidence_and_note_required(client, monkeypatch, tmp_path):
     import pulse.api as api
 
-    monkeypatch.setenv("DB_PATH", str(tmp_path / "notes.sqlite"))
     h = {"X-Session": str(uuid4())}
     assert (
         client.post(
