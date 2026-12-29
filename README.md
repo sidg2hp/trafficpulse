@@ -1,16 +1,50 @@
 # TrafficPulse
 
-Block a bus lane, dispatch an ambulance and compare the same five minutes of demand under two signal policies. Replay a recorded experiment instantly, run a fresh one with SUMO, or inspect simulated lane alerts from a separate camera exercise.
+[Open Eastway](https://trafficpulse-92jk.onrender.com) · [Watch the 21-second tour](docs/walkthrough.mp4) · [Phone view](docs/mobile.png) · [Benchmark report](BENCHMARKS.md) · [CI](https://github.com/sidg2hp/trafficpulse/actions/workflows/check.yml)
 
-[Open the live demo](https://trafficpulse-92jk.onrender.com) · [Watch the walkthrough](docs/walkthrough.mp4)
+**What does an ambulance gain when a bus lane closes, and who waits longer?** TrafficPulse runs the same five minutes of arrivals twice on a fictional four-junction corridor. Change the signals, follow the queues and compare the trips that finish before the clock stops. A separate review desk lets you decide whether a synthetic lane alert has enough evidence for a simulated notice.
 
-![Corridor view with traffic queues and two signal policies](docs/dashboard.png)
+![Eastway at 01:38, with the bus lane blocked and both policy traces visible](docs/dashboard.png)
 
-[Open the local dashboard](http://127.0.0.1:8010) · [Experiments and limitations](BENCHMARKS.md) · [Raw paired runs](data/report.json)
+The demo opens a saved SUMO run. **New simulation** runs SUMO again on the server. The free host can take about a minute to wake. If it is unavailable, the video and [recorded experiment](data/replay.json) work independently.
 
-## Start locally
+## Read the corridor
 
-Use Linux x86-64, Python 3.12 and Node 22 with npm. The SUMO and netconvert binaries come from the Python wheel. The Python environment must provide python3-venv and pip. Run the following from the repository root.
+| Control | What to look for |
+| --- | --- |
+| **Play**, the time ruler or the queue graph | Pause at 01:38 in the default recording. Select **Bus priority** and **Fixed time** in turn. The counter compares the two queues at the same instant. |
+| **J1–J4** in the queue list | Select a row to centre that junction. The direction is the green phase. Amber and red queue bars indicate more than 7 and more than 15 waiting vehicles respectively. |
+| Map tools | Toggle queue heat or place names, drag to pan, zoom and use the crosshair to fit the corridor again. |
+| **Event timeline** | Jump to the first observed stop, the ambulance dispatch or the end of the disruption. A scheduled blockage may begin late if the shuttle cannot enter. |
+| **Forecast** | Inspect estimates five and fifteen minutes beyond the end of the run. The forecast origin stays at 05:00 when you scrub. |
+| **Compare** | Check ambulance time against completed, unfinished and waiting-to-enter counts. Download the full run as JSON. |
+
+With page focus, **Space** toggles playback and **← / →** seek five seconds. With reduced motion enabled, playback starts paused.
+
+<details>
+<summary>See the end-of-run comparison</summary>
+
+![Completed and unfinished trips, travel times and policy differences](docs/comparison.png)
+
+</details>
+
+### Run a controlled experiment
+
+1. Choose **New simulation**, seed 73, 105% demand and **Max pressure**. Leave the lane closure and ambulance enabled.
+2. Run it once with sensors available. Download the results. Repeat with **Disable sensors** selected. The controller uses fixed timing during the outage from 02:00 to 03:00.
+3. Compare the same metric and policy across the two downloads. Within each download the two policies share an arrival file. Across experiments hold the seed, demand and routing constant.
+
+One worker accepts one experiment at a time. HTTP 429 means the worker is busy. Retry, or open **Replay** and explicitly load the saved run. Check the requested inputs against the recording before interpreting a replay.
+
+### Review a lane alert
+
+Open **Review** and compare EV-01 and EV-02. Give a reason to flag, reject or approve the evidence. An unreadable plate cannot be approved. Identical retries reuse the decision and conflicting final decisions are rejected. Reviews are scoped to a random tab identifier and expire after 24 hours. The hosted SQLite file can disappear sooner on sleep or restart.
+
+Use fictional notes only. These clips come from a separate camera experiment. Decisions do not control the signal simulation, issue real fines or identify road users.
+
+## Run locally
+
+Use Linux x86-64, Python 3.12 with venv and pip, Node 22, npm and Make. The Python wheels supply SUMO and netconvert. From the repository root run the following.
 
 ```sh
 make setup
@@ -18,58 +52,55 @@ make test
 make run
 ```
 
-With uv, the equivalent setup is `uv venv --python 3.12 && uv pip install -r requirements.txt && npm --prefix web ci && npm --prefix web run build`. The Python path used by Make includes the SUMO binaries. Local reviews default to SQLite. For PostgreSQL, set DB_PASSWORD to a random alphanumeric value and run `docker compose up --build`. Use a separate test database when running tests with DATABASE_URL. The Compose database is internal and retains review history in a volume. Run `docker compose down` to stop it.
+Open [the dashboard](http://127.0.0.1:8010) or [interactive API docs](http://127.0.0.1:8010/docs). For a web-only change run `npm --prefix web run build` and reload. Local reviews use `cases.sqlite` by default.
 
-## Five-minute walkthrough
+For a containerised application with PostgreSQL 16, export a fresh alphanumeric `DB_PASSWORD` and run `docker compose up --build` instead. The database is internal. `docker compose down` retains the named volume. Use a disposable database for tests.
 
-1. Select **Compare** to inspect completed trips, queues and emergency travel. Return to **Corridor**. Scrub the timeline and switch between controllers at the same instant. Space toggles playback and arrow keys seek when the page has focus.
-2. Start a **New simulation**. Change the seed and demand. Enable a lane obstruction and send an ambulance. The browser requests two real SUMO runs. The server accepts one experiment at a time. A second request receives a busy response and can load the saved recording or retry.
-3. Test a sensor outage. Inspect the queue forecast and compare the traffic left at the cutoff. A shorter ambulance journey can come at the cost of fewer completed trips.
-4. Open **Review** and enter a reason for the fictional event. Approve a readable example, then try the unreadable plate. The latter stays ineligible. Decisions expire after 24 hours and remain scoped to a random tab identifier. Use fictional notes only.
-5. Run `BROWSER_PATH=/path/to/chromium npm --prefix web run test:e2e` with the app running. It exercises a live run, interrupted request, replay, review and mobile layout. The browser test uses a fresh session.
-
-## How it works
-
-| Component | Responsibility |
-| --- | --- |
-| React, TypeScript and Canvas | Animate the paired trajectories on a schematic map, show queues and forecasts, and capture human decisions. |
-| FastAPI | Validate bounded inputs, reject concurrent jobs, serve the saved run and record review history. |
-| SUMO with the in-process libsumo API | Build a fictional corridor with four main signals, an eastbound bus lane between J2 and J3 and a northern bypass. Run the same arrival file under both policies. |
-| Traffic controller | Limit greens to 12–44 seconds, insert 3 seconds of amber and 2 of all-red and revert to fixed timing on sensor loss. These are simulation parameters. |
-| OpenCV | Track synthetic lane occupancy and decode fictional plates. A separate offline detector measures performance on Bengaluru images. |
-| PostgreSQL or SQLite | Serialise decisions, reject conflicting final decisions and replay an identical retry without creating another notice. |
-
-The eastbound obstruction is a stopped shuttle scheduled at second 60 until second 180. Its insertion can be delayed by traffic. The ambulance follows the bypass when a blockage is active and the last observation shows more than five vehicles queued. On approach it can request priority on the relevant axis. When a request disappears, the controller returns to balancing queues. There is no connection to physical signals, real traffic enforcement or payments. The simulator contains no pedestrian behaviour or coordination between multiple emergency vehicles.
-
-## Interface
+## Request an experiment
 
 ```sh
-curl -fsS http://127.0.0.1:8010/api/run -H 'Content-Type: application/json' \
-  -d '{"seed":73,"demand":105,"outage":true,"policy":"pressure"}' > /tmp/corridor.json
+curl -fsS http://127.0.0.1:8010/api/run \
+  -H 'Content-Type: application/json' \
+  -d '{"seed":73,"demand":105,"outage":true,"policy":"pressure"}' \
+  > /tmp/corridor.json
 ```
 
-The [OpenAPI UI](http://127.0.0.1:8010/docs) describes HTTP fields. The WebSocket at `/api/live` accepts the same JSON, sends a running state, streams frames after computation and finishes with a summary. The browser uses HTTP. The included replay uses seed 42 and 100% demand. Inputs are capped at 160% and 300 simulation seconds. A saved run contains two-second frame samples and independently accumulated one-second metrics.
-
-## Release checks and limits
-
-The local tests cover deterministic repeats, lane permissions, signal clearance, queue accounting, concurrent decisions, missing clips, plate changes and multiple targets. Browser checks use a production build. Transaction tests also run against native PostgreSQL 16. The [detection study](BENCHMARKS.md) measures a sample of 24 real validation frames separately from the synthetic controller experiments. The proposed Pune count archive was unavailable. No measured Pune demand is included.
-
-The Dockerfile and Render blueprint package a single worker. The web app and API share an origin. Use TLS at the edge, enforce request limits and set a dedicated PostgreSQL DATABASE_URL before retaining reviews. SQLite on a free ephemeral host resets when the instance restarts. An authenticated gateway is required for any private deployment. Demo UUIDs isolate sessions. They do not authenticate staff. Never submit personal or vehicle information.
-
-### Hosted verification · 29 December 2026
-
-[Render Free](https://render.com/docs/free) in Singapore runs one worker. The first version exceeded the 512 MiB memory limit during a simulation. The current container builds the network once with netconvert and runs both controllers with libsumo in the application process. It generates fresh demand for each experiment. Replacement deployment took 62 seconds including the image build.
-
-| Check | Observed result | Limits and recovery |
+| Field | Default | Accepted values |
 | --- | --- | --- |
-| Seed 42, 100% demand | Four hosted requests matched the packaged experiment ID, policy metrics and forecasts. End-to-end times were 6.845, 7.366, 7.741 and 8.092 seconds. | One test client and one short series. These measurements exclude wake-up from idle. |
-| Concurrent experiments | One request completed, one received HTTP 429 and the saved experiment remained available. Subsequent fresh runs passed. | Select replay or retry when the worker is free. |
-| Browser and review history | Fresh run, interrupted API, explicit replay, mobile layout, unreadable plate handling and review isolation passed. | Review records are temporary. Use synthetic examples only. |
+| seed | 42 | Integer 1–9999 |
+| demand | 100 | Integer 40–160, expressed as a percentage |
+| policy | priority | priority or pressure, always paired with fixed time |
+| routing | adaptive | adaptive or fixed |
+| incident, ambulance | true | Independent booleans |
+| outage | false | Boolean |
 
-Free services sleep after 15 minutes of inactivity and share 750 running hours per workspace per month. Allow time to wake after idle periods. Use the video or run locally if unavailable. Automatic deployment is off.
+The HTTP response includes the configuration, experiment ID, SUMO version and both runs. Frames sample trajectories every two seconds. Metrics use one-second observations. The optional WebSocket at `/api/live` accepts the same JSON and announces a running state. It sends frames **after** computation, then a summary. The browser uses HTTP.
 
-Run `APP_URL=https://trafficpulse-92jk.onrender.com node web/check-run.mjs` to compare the deployed replay and fresh response with the checked-in experiment. Roll back by restoring the previous tested image with its matching data files and checking `/health` and the browser walkthrough.
+## Implementation map
 
-## Container smoke test
+| Layer | Code and design decisions |
+| --- | --- |
+| React, TypeScript, Canvas | [Dashboard](web/src/App.tsx) and [map](web/src/Map.tsx) interpolate vehicle positions between sampled frames. Street geometry and icons are schematic. |
+| FastAPI | [Routes and review transactions](pulse/api.py) validate input, limit concurrency and serve the recording and review history. |
+| SUMO | [Network](pulse/network.py), [arrivals](pulse/demand.py) and [engine](pulse/engine.py) build a 1 km corridor, eastbound bus lane between J2 and J3 and northern bypass. The image compiles the network once and runs libsumo in process. |
+| Signals | [Controller](pulse/controller.py) bounds adaptive greens to 12–44 seconds with 3 seconds of amber and 2 of all-red. Adaptive emergency routing uses the bypass during a blockage when the last queue exceeds five. |
+| Forecast and vision | [Forecast](pulse/forecast.py) estimates queues. [OpenCV tracking](pulse/vision.py) evaluates lane occupancy and synthetic plates. The [Bengaluru study](pulse/bmd.py) evaluates a separate detector. |
 
-On pushes and pull requests, GitHub Actions builds the Compose stack and runs the browser scenario against the application container and a disposable PostgreSQL instance. The application has a 512 MiB memory limit with swap disabled during the check. The job summary records elapsed time from Compose startup to the first healthy response and peak application memory from the container control group. The database and image build are outside that memory limit. Hosted service cold starts and CPU quotas require a separate measurement.
+## Evidence and limitations
+
+In [24 paired comparisons](data/report.json), eight demand seeds were tested under three policy and route combinations. With adaptive routing, bus priority reduced ambulance travel by **20.50 seconds** on average relative to fixed time, with **5.38 fewer completed trips** per five minutes. The [study](BENCHMARKS.md) gives paired uncertainty intervals, forecast errors, definitions and the 24-frame Bengaluru detection check. These synthetic arrivals are uncalibrated. No Pune count data, pedestrian dynamics or multi-ambulance coordination are included.
+
+Run `make report` to regenerate both the tracked report and default replay. Review the resulting diff before committing. To verify a running server and browser, use a Chromium executable in a second terminal.
+
+```sh
+APP_URL=http://127.0.0.1:8010 node web/check-run.mjs
+BROWSER_PATH=/path/to/chromium npm --prefix web run test:e2e
+```
+
+[Tests](tests) cover determinism, lane permissions, clearance, queue accounting and concurrent decisions. [Browser checks](web/smoke.mjs) include interrupted runs, explicit replay, map toggles, review and mobile width. CI also exercises Compose with PostgreSQL and a 512 MiB application limit.
+
+## Hosting and recovery
+
+[Render](render.yaml) runs one Docker worker in Singapore with manual deploys. The first image exceeded 512 MiB. After switching to in-process simulation, four warm seed-42 requests matched the recording in 6.845–8.092 seconds on 29 December 2026. In a concurrency check one experiment completed and the other returned 429. These are short observations, not a service guarantee.
+
+For persistent reviews supply a dedicated PostgreSQL `DATABASE_URL`. Otherwise `DB_PATH` selects SQLite. Terminate TLS at the edge and add authentication before any private use. Tab identifiers provide separation only. After deployment check `/health`, run the replay comparison against the hosted URL and repeat the walkthrough. Roll back the image and its matching data files together. [Free hosting limits](https://render.com/docs/free) include idle sleep and ephemeral local files.
