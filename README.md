@@ -2,7 +2,7 @@
 
 Block a bus lane, dispatch an ambulance and compare the same five minutes of demand under two signal policies. Replay a recorded experiment instantly, run a fresh one with SUMO, or inspect simulated lane alerts from a separate camera exercise.
 
-[Watch the local demo](docs/walkthrough.mp4)
+[Open the live demo](https://trafficpulse-92jk.onrender.com) · [Watch the walkthrough](docs/walkthrough.mp4)
 
 ![Corridor view with traffic queues and two signal policies](docs/dashboard.png)
 
@@ -34,7 +34,7 @@ With uv, the equivalent setup is `uv venv --python 3.12 && uv pip install -r req
 | --- | --- |
 | React, TypeScript and Canvas | Animate the paired trajectories on a schematic map, show queues and forecasts, and capture human decisions. |
 | FastAPI | Validate bounded inputs, reject concurrent jobs, serve the saved run and record review history. |
-| SUMO and TraCI | Build a fictional corridor with four main signals, an eastbound bus lane between J2 and J3 and a northern bypass. Run the same arrival file under both policies. |
+| SUMO with the in-process libsumo API | Build a fictional corridor with four main signals, an eastbound bus lane between J2 and J3 and a northern bypass. Run the same arrival file under both policies. |
 | Traffic controller | Limit greens to 12–44 seconds, insert 3 seconds of amber and 2 of all-red and revert to fixed timing on sensor loss. These are simulation parameters. |
 | OpenCV | Track synthetic lane occupancy and decode fictional plates. A separate offline detector measures performance on Bengaluru images. |
 | PostgreSQL or SQLite | Serialise decisions, reject conflicting final decisions and replay an identical retry without creating another notice. |
@@ -56,7 +56,19 @@ The local tests cover deterministic repeats, lane permissions, signal clearance,
 
 The Dockerfile and Render blueprint package a single worker. The web app and API share an origin. Use TLS at the edge, enforce request limits and set a dedicated PostgreSQL DATABASE_URL before retaining reviews. SQLite on a free ephemeral host resets when the instance restarts. An authenticated gateway is required for any private deployment. Demo UUIDs isolate sessions. They do not authenticate staff. Never submit personal or vehicle information.
 
-Before release, verify the container build and CI, run a fresh experiment on the free host from cold start, record time and memory, compare its saved parameters and metrics against the local version and check that replay still works after rejecting a live request. Use `APP_URL=https://your-service.example node web/check-run.mjs` to compare the deployed replay and fresh SUMO response with the checked-in seed, version, policy metrics and forecasts. The command prints request times. A live host check remains required. Roll back by restoring the previous tested image with its matching data files and checking `/health` and the browser walkthrough.
+### Hosted verification · 29 December 2026
+
+[Render Free](https://render.com/docs/free) in Singapore runs one worker. The first version exceeded the 512 MiB memory limit during a simulation. The current container builds the network once with netconvert and runs both controllers with libsumo in the application process. It generates fresh demand for each experiment. Replacement deployment took 62 seconds including the image build.
+
+| Check | Observed result | Limits and recovery |
+| --- | --- | --- |
+| Seed 42, 100% demand | Four hosted requests matched the packaged experiment ID, policy metrics and forecasts. End-to-end times were 6.845, 7.366, 7.741 and 8.092 seconds. | One test client and one short series. These measurements exclude wake-up from idle. |
+| Concurrent experiments | One request completed, one received HTTP 429 and the saved experiment remained available. Subsequent fresh runs passed. | Select replay or retry when the worker is free. |
+| Browser and review history | Fresh run, interrupted API, explicit replay, mobile layout, unreadable plate handling and review isolation passed. | Review records are temporary. Use synthetic examples only. |
+
+Free services sleep after 15 minutes of inactivity and share 750 running hours per workspace per month. Allow time to wake after idle periods. Use the video or run locally if unavailable. Automatic deployment is off.
+
+Run `APP_URL=https://trafficpulse-92jk.onrender.com node web/check-run.mjs` to compare the deployed replay and fresh response with the checked-in experiment. Roll back by restoring the previous tested image with its matching data files and checking `/health` and the browser walkthrough.
 
 ## Container smoke test
 
