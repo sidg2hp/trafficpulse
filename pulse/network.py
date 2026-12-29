@@ -2,6 +2,8 @@
 
 from pathlib import Path
 from xml.etree.ElementTree import Element, SubElement, ElementTree
+import os
+import shutil
 import subprocess
 
 MAIN = [f"J{i}" for i in range(1, 5)]
@@ -11,6 +13,8 @@ BYPASS = "WJ1 J1N1 N1N2 N2N3 N3N4 N4J4 J4E"
 
 
 def network(folder: Path):
+    if source := os.environ.get("CORRIDOR_NET"):
+        return shutil.copyfile(Path(source), folder / "net.xml")
     nodes, edges = Element("nodes"), Element("edges")
 
     def node(name, x, y):

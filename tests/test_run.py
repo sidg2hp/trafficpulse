@@ -24,3 +24,24 @@ def test_bounds():
     for args in [dict(demand=200), dict(seed=-1), dict(policy="bad")]:
         with pytest.raises(ValueError):
             Scenario(**args)
+
+
+def test_packaged_network_runs_without_child_processes(tmp_path, monkeypatch):
+    import json
+    import subprocess
+    from pathlib import Path
+    from pulse.network import network
+
+    built = network(tmp_path)
+    monkeypatch.setenv("CORRIDOR_NET", str(built))
+
+    def unexpected(*args, **kwargs):
+        pytest.fail("A hosted run must not start a child process")
+
+    monkeypatch.setattr(subprocess, "Popen", unexpected)
+    recording = json.loads((Path(__file__).parents[1] / "data/replay.json").read_text())
+    pair = experiment(Scenario(**recording["config"]))
+    assert pair["id"] == recording["id"]
+    for actual, expected in zip(pair["runs"], recording["runs"], strict=True):
+        assert actual["metrics"] == expected["metrics"]
+        assert actual["forecast"] == expected["forecast"]

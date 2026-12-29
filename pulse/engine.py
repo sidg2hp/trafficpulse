@@ -1,4 +1,4 @@
-"""Deterministic closed-loop experiments. Only one SUMO process per worker."""
+"""Deterministic closed-loop experiments. A single in-process SUMO simulation per worker."""
 
 import tempfile
 import hashlib
@@ -10,7 +10,7 @@ from statistics import mean
 from typing import Literal
 from math import ceil
 from pydantic import BaseModel, ConfigDict, Field
-import traci
+import libsumo as traci
 import traci.constants as c
 from .network import MAIN, EAST, WEST, BYPASS, network
 from .controller import Signal
@@ -71,7 +71,6 @@ def simulate(folder, cfg, times, policy, duration=300):
             "--xml-validation",
             "never",
         ],
-        numRetries=5,
     )
     try:
         return drive(cfg, times, policy, duration)

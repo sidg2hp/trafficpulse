@@ -12,6 +12,8 @@ COPY requirements.txt .
 RUN pip install --no-cache-dir -r requirements.txt && sumo --version && netconvert --version
 COPY pulse/ pulse/
 COPY data/ data/
+RUN mkdir /opt/corridor && python -c "from pathlib import Path; from pulse.network import network; network(Path('/opt/corridor'))"
+ENV CORRIDOR_NET=/opt/corridor/net.xml OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 MALLOC_ARENA_MAX=2
 COPY --from=build /web/dist web/dist
 ENV DB_PATH=/tmp/cases.sqlite PORT=8010 PYTHONDONTWRITEBYTECODE=1
 USER 10001

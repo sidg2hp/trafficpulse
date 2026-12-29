@@ -4,6 +4,7 @@ httpx==0.29.0
 pytest==9.2.0
 pydantic==2.14.4
 eclipse-sumo==1.29.0.1
+libsumo==1.29.0.1
 traci==1.29.0
 numpy==2.5.5
 opencv-python-headless==5.1.0.95
