@@ -14,6 +14,13 @@ try {
   await page.locator("canvas").waitFor();
   await page.keyboard.press("ArrowRight");
   assert.equal(await page.getByRole("slider").inputValue(), "103");
+  for (const label of ["Queue heatmap", "Place names"]) {
+    const before = await button(label).getAttribute("aria-pressed");
+    await click(label);
+    assert.notEqual(await button(label).getAttribute("aria-pressed"), before);
+    await click(label);
+  }
+  await page.locator(".delta").getByText(/01:43/).waitFor();
   await click("Fixed time");
   assert.equal(await page.getByRole("slider").inputValue(), "103");
   await click("Forecast");

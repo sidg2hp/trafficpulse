@@ -196,6 +196,7 @@ function QueueChart({
   const d = (run: Run) =>
     "M" + run.frames.map((f) => f.t + "," + y(total(f))).join(" L");
   const queue = total(active.frames[frameIndex(active, time)]);
+  const difference = queue - total(base.frames[frameIndex(base, time)]);
   return (
     <section className="chart">
       <div className="row">
@@ -205,6 +206,14 @@ function QueueChart({
         </h3>
         <strong>{queue}</strong>
       </div>
+      <small className="delta">
+        {difference
+          ? Math.abs(difference) +
+            (difference > 0 ? " more" : " fewer") +
+            " than "
+          : "Level with "}
+        {policies[base.policy].toLowerCase()} at {clock(time)}
+      </small>
       <svg
         viewBox="0 0 300 90"
         aria-hidden
@@ -215,15 +224,15 @@ function QueueChart({
       >
         <defs>
           <linearGradient id="blue" x1="0" x2="0" y1="0" y2="1">
-            <stop stopColor="#2556eb" stopOpacity=".18" />
-            <stop offset="1" stopColor="#2556eb" stopOpacity=".02" />
+            <stop stopColor="#50e6bc" stopOpacity=".18" />
+            <stop offset="1" stopColor="#50e6bc" stopOpacity=".02" />
           </linearGradient>
         </defs>
         {[5, 45, 85].map((v) => (
           <path
             key={v}
             d={"M0," + v + "H300"}
-            stroke="#e0e4eb"
+            stroke="#32465a"
             strokeDasharray="3 3"
           />
         ))}
@@ -231,23 +240,23 @@ function QueueChart({
         <path
           d={d(base)}
           fill="none"
-          stroke="#919eb6"
+          stroke="#ffb75e"
           strokeWidth="1.6"
           strokeDasharray="4 2"
         />
         <path
           d={d(active)}
           fill="none"
-          stroke="#234ee9"
+          stroke="#50e6bc"
           strokeWidth="2"
           strokeLinejoin="round"
         />
-        <path d={"M" + time + " 0V85"} stroke="#224dde" strokeDasharray="2 2" />
+        <path d={"M" + time + " 0V85"} stroke="#d6fff4" strokeDasharray="2 2" />
         <circle
           cx={time}
           cy={y(queue)}
           r="4"
-          fill="#234ee9"
+          fill="#50e6bc"
           stroke="white"
           strokeWidth="2"
         />
@@ -285,26 +294,28 @@ function Monitor({
   const run = runs[index],
     frame = run.frames[frameIndex(run, time)];
   const [forecast, show] = useState(false);
-  const firstStop = run.frames.find(f => f.vehicles.some(v => v[0] === "blocked" && v[5] < 0.1));
+  const firstStop = run.frames.find((f) =>
+    f.vehicles.some((v) => v[0] === "blocked" && v[5] < 0.1),
+  );
   const events: [boolean, number, string, ReactNode][] = [
     [
       !!firstStop,
       firstStop?.t ?? 60,
       "Bus lane blocked",
-      <TriangleAlert color="#c75b15" />,
+      <TriangleAlert color="#ffba60" />,
     ],
     [
       config.ambulance,
       80,
       "Ambulance dispatched",
-      <Ambulance color="#d63449" />,
+      <Ambulance color="#ff7485" />,
     ],
     [config.outage, 120, "Sensors offline", <RadioTower />],
     [
       config.incident || config.outage,
       180,
       "Disruption ends",
-      <CheckCircle2 color="#00845c" />,
+      <CheckCircle2 color="#50e6bc" />,
     ],
   ];
   return (
@@ -361,7 +372,7 @@ function Monitor({
                       style={{
                         width: Math.min((q / 25) * 100, 100) + "%",
                         background:
-                          q > 15 ? "#ee6644" : q > 7 ? "#e89b32" : "#09a37b",
+                          q > 15 ? "#ff716b" : q > 7 ? "#ffbb55" : "#50e6bc",
                       }}
                     />
                   </div>
@@ -397,7 +408,12 @@ function Monitor({
         {events
           .filter((e) => e[0])
           .map(([, t, label, icon]) => (
-            <button className="event" key={label} onClick={() => seek(t)}>
+            <button
+              className="event"
+              data-elapsed={time >= t}
+              key={label}
+              onClick={() => seek(t)}
+            >
               {icon}
               {label}
               <small>{clock(t)}</small>
@@ -611,7 +627,12 @@ function App() {
     return () => window.removeEventListener("keydown", handle);
   }, [result, tab, mode, busy]);
   const selectedRun = result?.runs[index];
-  const blocked = !!selectedRun && time <= 180 && selectedRun.frames[frameIndex(selectedRun, time)].vehicles.some(v => v[0] === "blocked" && v[5] < 0.1);
+  const blocked =
+    !!selectedRun &&
+    time <= 180 &&
+    selectedRun.frames[frameIndex(selectedRun, time)].vehicles.some(
+      (v) => v[0] === "blocked" && v[5] < 0.1,
+    );
   const mismatch = Object.entries(defaults)
     .filter(([k, v]) => config[k as keyof Config] !== v)
     .map(([k]) => k);
@@ -674,8 +695,11 @@ function App() {
             />
             <div className="title floating">
               <div>
-                <small>{source} · SUMO simulation</small>
                 <h1>Eastway corridor</h1>
+                <small>
+                  1 km &nbsp; / &nbsp; 4 junctions &nbsp; / &nbsp; SUMO{" "}
+                  {source.toLowerCase()}
+                </small>
               </div>
               <div className="switch">
                 {result.runs.map((r, i) => (
@@ -717,23 +741,28 @@ function App() {
                 )}
               </button>
               <b>{clock(time)}</b>
-              <input
-                type="range"
-                aria-label="Simulation time"
-                aria-valuetext={clock(time)}
-                min="0"
-                max="300"
-                value={Math.floor(time)}
-                onChange={(e) => seek(+e.target.value)}
-                style={{
-                  background:
-                    "linear-gradient(90deg,#234ee9 " +
-                    time / 3 +
-                    "%,#dce2ee " +
-                    time / 3 +
-                    "%)",
-                }}
-              />
+              <div className="track">
+                {Array.from({ length: 31 }, (_, i) => (
+                  <i key={i} style={{ left: (i / 30) * 100 + "%" }} />
+                ))}
+                <input
+                  type="range"
+                  aria-label="Simulation time"
+                  aria-valuetext={clock(time)}
+                  min="0"
+                  max="300"
+                  value={Math.floor(time)}
+                  onChange={(e) => seek(+e.target.value)}
+                  style={{
+                    background:
+                      "linear-gradient(90deg,#50e6bc " +
+                      time / 3 +
+                      "%,#3b5064 " +
+                      time / 3 +
+                      "%)",
+                  }}
+                />
+              </div>
               <span>05:00</span>
               <select
                 value={speed}

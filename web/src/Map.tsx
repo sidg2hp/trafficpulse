@@ -1,9 +1,9 @@
 import { useRef, useLayoutEffect, useState } from "react";
-import { Crosshair, Minus, Plus, Flame } from "lucide-react";
+import { Crosshair, Minus, Plus, Flame, Type } from "lucide-react";
 import { Run, frameIndex, Vehicle } from "./model";
 
 type C = CanvasRenderingContext2D;
-const tilt = -0.19;
+const tilt = -0.245;
 function rect(
   c: C,
   x: number,
@@ -28,10 +28,10 @@ function dot(c: C, x: number, y: number, r: number, color: string) {
   c.fill();
 }
 
-function district(c: C) {
+function district(c: C, labels: boolean) {
   let seed = 345;
   const random = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
-  rect(c, -2000, -3000, 5000, 6500, "#eef0eb");
+  rect(c, -2000, -3000, 5000, 6500, "#2b4053");
   for (let i = -4; i < 14; i++) {
     for (let j = -12; j < 12; j++) {
       const x = i * 100,
@@ -41,7 +41,7 @@ function district(c: C) {
         (i === 7 && j === 1) ||
         (i === 9 && j === -2) ||
         random() < 0.11;
-      rect(c, x + 2, y + 2, 96, 76, park ? "#d0e7c6" : "#e2e5e1", 4);
+      rect(c, x + 2, y + 2, 96, 76, park ? "#14363d" : "#172a3c", 4);
       if (!park)
         for (let a = 0; a < 3; a++) {
           for (let b = 0; b < 2; b++) {
@@ -50,14 +50,14 @@ function district(c: C) {
             const w = 14 + random() * 12,
               h = 16 + random() * 11;
             if (random() > 0.93) continue;
-            rect(c, bx + 2, by + 3, w, h, "#c7cfc980", 1);
-            rect(c, bx, by + 1.5, w, h, "#c7ceca", 1);
-            rect(c, bx, by, w, h, random() > 0.4 ? "#f6f6f2" : "#f1f2ee", 1);
-            if (random() > 0.5) rect(c, bx + 3, by + 4, w * 0.48, 4, "#e5e8e3");
+            rect(c, bx + 2, by + 3, w, h, "#0d1b27aa", 1);
+            rect(c, bx, by + 1.5, w, h, "#112333", 1);
+            rect(c, bx, by, w, h, random() > 0.4 ? "#25394c" : "#203548", 1);
+            if (random() > 0.5) rect(c, bx + 3, by + 4, w * 0.48, 4, "#2b4156");
           }
         }
       if (park) {
-        c.strokeStyle = "#eff5e8";
+        c.strokeStyle = "#275051";
         c.lineWidth = 2;
         c.beginPath();
         c.moveTo(x + 4, y + 4);
@@ -69,15 +69,15 @@ function district(c: C) {
         const tx = x + 5 + 90 * random(),
           ty = y + 5 + (park ? 69 * random() : (k % 2) * 69);
         const r = 1.6 + random() * 3;
-        dot(c, tx + 1, ty + 1.5, r, "#94b59377");
-        dot(c, tx, ty, r, random() > 0.45 ? "#b5d5ae" : "#a5cca2");
+        dot(c, tx + 1, ty + 1.5, r, "#10283688");
+        dot(c, tx, ty, r, random() > 0.45 ? "#23594f" : "#1c4a49");
       }
     }
   }
   for (const [width, color] of [
-    [89, "#c6e1bc"],
-    [62, "#eef3eb"],
-    [55, "#aedce7"],
+    [89, "#183f45"],
+    [62, "#357082"],
+    [55, "#124966"],
   ] as const) {
     c.beginPath();
     c.moveTo(-1000, 220);
@@ -88,37 +88,45 @@ function district(c: C) {
     c.stroke();
   }
   for (const x of [200, 400, 600, 800]) {
-    rect(c, x - 11, -8, 22, 416, "#fff");
-    rect(c, x - 9, 0, 18, 400, "#65717a");
-    for (let j = 0; j < 400; j += 11) rect(c, x - 0.5, j, 1, 6, "#f2f3df");
+    rect(c, x - 11, -8, 22, 416, "#728da2");
+    rect(c, x - 9, 0, 18, 400, "#41566b");
+    for (let j = 0; j < 400; j += 11) rect(c, x - 0.5, j, 1, 6, "#91a5b6");
   }
-  rect(c, 190, 29, 620, 22, "#fff");
-  rect(c, 191, 31, 618, 18, "#65717a");
-  for (let j = 200; j < 800; j += 11) rect(c, j, 39.5, 6, 1, "#f2f3df");
-  rect(c, -10, 181, 1020, 38, "#fff");
-  rect(c, 0, 183, 1000, 34, "#485365");
-  rect(c, 0, 209, 1000, 7, "#356496");
-  rect(c, 0, 199.2, 1000, 1.6, "#f9d781");
+  rect(c, 190, 29, 620, 22, "#728da2");
+  rect(c, 191, 31, 618, 18, "#41566b");
+  for (let j = 200; j < 800; j += 11) rect(c, j, 39.5, 6, 1, "#91a5b6");
+  c.shadowColor = "#47efdb";
+  c.shadowBlur = 14;
+  rect(c, 0, 181, 1000, 38, "#55dcc5");
+  c.shadowBlur = 0;
+  rect(c, 0, 183, 1000, 34, "#293e55");
+  rect(c, 0, 209, 1000, 7, "#126e7b");
+  rect(c, 0, 199.2, 1000, 1.6, "#ffc364");
   for (let j = 0; j < 1000; j += 11)
-    for (const y of [191, 208]) rect(c, j, y, 6, 0.9, "#e5eaf0");
+    for (const y of [191, 208]) rect(c, j, y, 6, 0.9, "#9ab2c6");
   for (const x of [200, 400, 600, 800]) {
-    rect(c, x - 9, 181, 18, 38, "#485365");
+    rect(c, x - 9, 181, 18, 38, "#293e55");
     for (let k = -15; k < 15; k += 3)
       for (const offset of [-16, 12])
-        rect(c, x + offset, 200 + k, 4, 1.5, "#c3ccd5");
+        rect(c, x + offset, 200 + k, 4, 1.5, "#b7c9de");
     for (let k = -8; k < 9; k += 3)
-      for (const y of [176, 220]) rect(c, x + k, y, 1.4, 4, "#c3ccd5");
+      for (const y of [176, 220]) rect(c, x + k, y, 1.4, 4, "#b7c9de");
   }
+  if (!labels) return;
   c.textAlign = "center";
-  c.fillStyle = "#52665a";
-  c.font = "bold 10px sans-serif";
+  c.fillStyle = "#9eb6c9";
+  c.font = "600 12px sans-serif";
   for (const [name, x, y] of [
-    ["Ashok Park", 250, 165],
-    ["Lake Gardens", 750, 323],
+    ["Ashok Park", 248, 141],
+    ["Lake Gardens", 735, 314],
+    ["West End", 108, 90],
+    ["Riverside", 373, 292],
+    ["Market Square", 700, 111],
+    ["Old Town", 388, -58],
     ["North bypass", 505, 22],
   ] as const) {
     c.lineWidth = 3;
-    c.strokeStyle = "#ffffffcd";
+    c.strokeStyle = "#102333ee";
     c.strokeText(name, x, y);
     c.fillText(name, x, y);
   }
@@ -141,6 +149,9 @@ function marker(
   const w = c.measureText(name).width + 20;
   if (below) c.scale(1, -1);
   rect(c, -w / 2, -33, w, 26, color, 7);
+  c.strokeStyle = "#ffffff58";
+  c.lineWidth = 1;
+  c.stroke();
   c.fillStyle = color;
   c.beginPath();
   c.moveTo(-6, -8);
@@ -178,6 +189,7 @@ type Props = {
 export function MapView({ run, time, blocked, focus, onFocus }: Props) {
   const canvas = useRef<HTMLCanvasElement>(null);
   const cache = useRef<HTMLCanvasElement>();
+  const [labels, setLabels] = useState(true);
   const [heat, setHeat] = useState(false);
   const [view, setView] = useState({ x: 0, y: 0, z: 1 });
   const drag = useRef<{ x: number; y: number }>();
@@ -216,7 +228,7 @@ export function MapView({ run, time, blocked, focus, onFocus }: Props) {
       base.height = screen.height;
       const ctx = base.getContext("2d")!;
       transform(ctx);
-      district(ctx);
+      district(ctx, labels);
       cache.current = base;
     }
     c.resetTransform();
@@ -262,14 +274,6 @@ export function MapView({ run, time, blocked, focus, onFocus }: Props) {
         c.fillStyle = g;
         c.fillRect(x - 93, 107, 186, 186);
       }
-      marker(
-        c,
-        x - 22,
-        164,
-        "J" + (j + 1) + (heat ? " · " + f.queues[j] : ""),
-        focus === j ? "#254ceb" : "#17283f",
-        Math.max(scale, Math.min(0.84, scale * 1.46)),
-      );
     });
     let ambulance: number[] = [];
     for (const v of f.vehicles) {
@@ -304,8 +308,31 @@ export function MapView({ run, time, blocked, focus, onFocus }: Props) {
       }
       c.restore();
     }
-    if (ambulance.length)
-      marker(c, ambulance[0], ambulance[1] - 10, "Ambulance", "#d62441", scale);
+    f.lights.forEach((_, j) => {
+      const x = (j + 1) * 200;
+      marker(
+        c,
+        x,
+        160,
+        "J" + (j + 1) + (heat ? " · " + f.queues[j] : ""),
+        focus === j ? "#0c836f" : "#344e68",
+        Math.max(scale, Math.min(0.84, scale * 1.46)),
+      );
+    });
+    if (ambulance.length) {
+      const above = blocked && Math.abs(ambulance[0] - 540) * scale < 113;
+      marker(
+        c,
+        view.z === 1
+          ? Math.max(48 / scale, Math.min(1000 - 48 / scale, ambulance[0]))
+          : ambulance[0],
+        ambulance[1] + (above ? -14 : 16),
+        "Ambulance",
+        "#cc3555",
+        scale,
+        !above,
+      );
+    }
     if (blocked) {
       dot(c, 540, 212, 14, "#ff59374d");
       dot(c, 540, 212, 7, "#eb4a11");
@@ -318,7 +345,7 @@ export function MapView({ run, time, blocked, focus, onFocus }: Props) {
       c.lineTo(540, 251);
       c.stroke();
     }
-  }, [run, time, blocked, focus, view, size, heat]);
+  }, [run, time, blocked, focus, view, size, heat, labels]);
   function update(x: number, y: number, z: number) {
     setView({
       x: Math.max(-w * z * 0.4, Math.min(w * z * 0.4, x)),
@@ -363,6 +390,16 @@ export function MapView({ run, time, blocked, focus, onFocus }: Props) {
           <Flame />
         </button>
         <button
+          title="Place names"
+          aria-pressed={labels}
+          onClick={() => {
+            cache.current = undefined;
+            setLabels(!labels);
+          }}
+        >
+          <Type />
+        </button>
+        <button
           title="Zoom in"
           disabled={view.z >= 4}
           onClick={() =>
@@ -392,9 +429,9 @@ export function MapView({ run, time, blocked, focus, onFocus }: Props) {
       </div>
       {heat && (
         <div className="heat floating">
-          Queue · <b style={{ color: "#067045" }}>0–7</b>{" "}
-          <b style={{ color: "#995100" }}>8–15</b>{" "}
-          <b style={{ color: "#bc3220" }}>16+</b>
+          Queue · <b style={{ color: "#50e6bc" }}>0–7</b>{" "}
+          <b style={{ color: "#ffc265" }}>8–15</b>{" "}
+          <b style={{ color: "#ff8164" }}>16+</b>
         </div>
       )}
     </>
